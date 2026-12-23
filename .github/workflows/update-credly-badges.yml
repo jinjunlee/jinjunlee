@@ -1,0 +1,26 @@
+name: Update Credly badge card
+
+on:
+  schedule:
+    - cron: "0 9 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-card:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Render the Credly badge card
+        uses: Sagargupta16/credly-badge-readme-action@v1
+        with:
+          credly-username: "username.0a4d442a"
+          output: svg
+          svg-path: assets/credly-badges.svg
+          svg-mobile-path: assets/credly-badges-mobile.svg
+          hide-expired: false
+          max-badges: 0
+          commit: true
+          commit-message: "chore: update Credly badge card"
