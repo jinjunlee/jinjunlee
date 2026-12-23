@@ -14,3 +14,9 @@ Here are some ideas to get you started:
 - 😄 Pronouns: ...
 - ⚡ Fun fact: ...
 -->
+## Certifications
+
+<a href="https://www.credly.com/users/username.0a4d442a"><picture>
+  <source media="(max-width: 600px)" srcset="assets/credly-badges-mobile.svg">
+  <img src="assets/credly-badges.svg" width="100%" alt="My Credly badges">
+</picture></a>
