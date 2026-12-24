@@ -21,10 +21,8 @@ I work across the AI stack — from **distributed training, fine-tuning, and inf
 
 ## Certifications
 
-<a href="https://www.credly.com/users/username.0a4d442a"><picture>
-  <source media="(max-width: 600px)" srcset="assets/credly-badges-mobile.svg">
-  <img src="assets/credly-badges.svg" width="100%" alt="My Credly badges">
-</picture></a>
+<!-- CREDLY-BADGES:START -->
+<!-- CREDLY-BADGES:END -->
 
 ## Connect
 
