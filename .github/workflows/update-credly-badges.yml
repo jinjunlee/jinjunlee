@@ -1,4 +1,4 @@
-name: Update Credly badge card
+name: Update Credly badges
 
 on:
   schedule:
@@ -13,17 +13,16 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  update-card:
+  update-badges:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: Render the Credly badge card
+      - name: Update Credly badges
         uses: Sagargupta16/credly-badge-readme-action@v1
         with:
           credly-username: "username.0a4d442a"
-          output: svg
-          svg-path: assets/credly-badges.svg
-          svg-mobile-path: assets/credly-badges-mobile.svg
+          output: readme
+          badge-size: 100
           hide-expired: false
           max-badges: 0
           commit: false
@@ -31,24 +30,9 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          cp assets/credly-badges.svg /tmp/credly-badges.svg
-          cp assets/credly-badges-mobile.svg /tmp/credly-badges-mobile.svg
-          for attempt in 1 2 3; do
-            git fetch origin main
-            git checkout -B main origin/main
-            mkdir -p assets
-            cp /tmp/credly-badges.svg assets/credly-badges.svg
-            cp /tmp/credly-badges-mobile.svg assets/credly-badges-mobile.svg
-            git add assets/credly-badges.svg assets/credly-badges-mobile.svg
-            if git diff --cached --quiet; then
-              echo "No changes to commit."
-              exit 0
-            fi
-            git commit -m "chore: update Credly badge card"
-            if git push origin main; then
-              exit 0
-            fi
-            echo "Push failed on attempt $attempt, retrying..."
-            sleep 2
-          done
-          exit 1
+          git add README.md
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: update Credly badges"
+            git pull --rebase origin main
+            git push origin main
+          fi
