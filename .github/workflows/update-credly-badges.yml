@@ -26,14 +26,43 @@ jobs:
           hide-expired: false
           max-badges: 0
           commit: false
-      - name: Fix Credly image URLs (remove /size/100x100 prefix)
+      - name: Cache Credly badge images locally
         run: |
-          sed -i 's|https://images\.credly\.com/size/[0-9]*x[0-9]*/images/|https://images.credly.com/images/|g' README.md
+          python3 - << 'PYEOF'
+          import os, re, urllib.request, urllib.error, pathlib
+
+          os.makedirs("assets/badges", exist_ok=True)
+          readme_path = pathlib.Path("README.md")
+          text = readme_path.read_text(encoding="utf-8")
+
+          pattern = re.compile(r'https://images\.credly\.com/(?:size/\d+x\d+/)?images/([0-9a-f-]+)/[^\s"\'\)]+')
+
+          def replace(match):
+              url = match.group(0)
+              uuid = match.group(1)
+              local_file = pathlib.Path(f"assets/badges/{uuid}.png")
+              if local_file.exists() and local_file.stat().st_size > 0:
+                  return f"assets/badges/{uuid}.png"
+              try:
+                  req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+                  with urllib.request.urlopen(req, timeout=20) as resp:
+                      data = resp.read()
+                      ctype = resp.headers.get("Content-Type", "")
+                      print(f"OK {resp.status} {ctype} ({len(data)} bytes): {uuid}")
+                      local_file.write_bytes(data)
+                      return f"assets/badges/{uuid}.png"
+              except Exception as e:
+                  print(f"FAIL {url}: {e}")
+                  return url
+
+          new_text = pattern.sub(replace, text)
+          readme_path.write_text(new_text, encoding="utf-8")
+          PYEOF
       - name: Commit and push if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add README.md
+          git add README.md assets/badges
           if ! git diff --cached --quiet; then
             git commit -m "chore: update Credly badges"
             git pull --rebase origin main
