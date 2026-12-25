@@ -26,6 +26,9 @@ jobs:
           hide-expired: false
           max-badges: 0
           commit: false
+      - name: Fix Credly image URLs (remove /size/100x100 prefix)
+        run: |
+          sed -i 's|https://images\.credly\.com/size/[0-9]*x[0-9]*/images/|https://images.credly.com/images/|g' README.md
       - name: Commit and push if changed
         run: |
           git config user.name "github-actions[bot]"
